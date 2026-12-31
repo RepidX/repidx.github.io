@@ -657,18 +657,6 @@ button {
               </div>
               <div class="visual-caption mono">SMART SPACE / 004</div>
             </div>
-            <div class="project-info">
-              <div>
-                <div class="project-type mono">ИНТЕРАКТИВНЫЙ ИНТЕРФЕЙС</div>
-                <h3>Умное пространство</h3>
-                <p>Идея удобной системы управления в одном месте.</p>
-              </div>
-              <span class="project-arrow">↗</span>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
 
     <!-- Этапы работы -->
     <section class="section process" id="process">
@@ -722,46 +710,7 @@ button {
       </div>
     </section>
 
-    <!-- Контакты -->
-    <section class="section contact" id="contact">
-      <div class="container">
-        <div class="section-label mono">
-          05 <span>/ Контакты</span>
-        </div>
 
-        <div class="contact-content">
-          <h2 class="section-title">
-            Есть идея?<br>
-            <span>Давайте создадим.</span>
-          </h2>
-
-          <p>
-            Расскажите о своей задумке — обсудим,
-            как превратить её в цифровой продукт.
-          </p>
-
-          <a href="mailto:alexstyts1234@gmail.com" class="btn btn-primary">
-            Написать нам ↗
-          </a>
-        </div>
-
-        <div class="contact-email mono">
-          EMAIL / alexstyts1234@gmail.com
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Подвал -->
-  <footer class="footer">
-    <div class="container footer-inner">
-      <a href="#home" class="logo">Repid<span>X</span><sup>®</sup></a>
-
-      <p class="mono muted">СОЗДАЁМ ЦИФРОВОЕ БУДУЩЕЕ.</p>
-
-      <span class="mono muted">© 2026 REPIDX</span>
-    </div>
-  </footer>
 
   <!-- Дополнительные стили -->
   <style>
@@ -1710,40 +1659,50 @@ button {
     document.body.style.overflow = previousOverflow;
   }
 
-  cards.forEach((card, index) => {
-    card.querySelector(".demo-open").addEventListener(
-      "click", () => openModal(index)
-    );
-  });
-
-  modal.querySelector(".demo-modal-close").addEventListener(
-    "click", closeModal
-  );
-
-  modal.querySelector(".demo-prev").addEventListener(
-    "click", () => showProject(current - 1)
-  );
-
-  modal.querySelector(".demo-next").addEventListener(
-    "click", () => showProject(current + 1)
-  );
-
-  modal.addEventListener("click", event => {
-    if (event.target === modal) closeModal();
-  });
-
-  document.addEventListener("keydown", event => {
-    if (!modal.classList.contains("is-open")) return;
-
-    if (event.key === "Escape") closeModal();
-    if (event.key === "ArrowRight") showProject(current + 1);
-    if (event.key === "ArrowLeft") showProject(current - 1);
-  });
-})();
-</script>
 
 <!-- ===== КОНЕЦ МОИХ ПРОЕКТОВ ===== -->
 
-</body>
+    <!-- Контакты -->
+    <section class="section contact" id="contact">
+      <div class="container">
+        <div class="section-label mono">
+          05 <span>/ Контакты</span>
+        </div>
+
+        <div class="contact-content">
+          <h2 class="section-title">
+            Есть идея?<br>
+            <span>Давайте создадим.</span>
+          </h2>
+
+          <p>
+            Расскажите о своей задумке — обсудим,
+            как превратить её в цифровой продукт.
+          </p>
+
+          <a href="mailto:alexstyts1234@gmail.com" class="btn btn-primary">
+            Написать нам ↗
+          </a>
+        </div>
+
+        <div class="contact-email mono">
+          EMAIL / alexstyts1234@gmail.com
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Подвал -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a href="#home" class="logo">Repid<span>X</span><sup>®</sup></a>
+
+      <p class="mono muted">СОЗДАЁМ ЦИФРОВОЕ БУДУЩЕЕ.</p>
+
+      <span class="mono muted">© 2026 REPIDX</span>
+    </div>
+  </footer>
+  
+ </body>
 </html>
 
