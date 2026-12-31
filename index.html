@@ -14,960 +14,1227 @@
 
 <style>
 :root {
-  --bg:#08080c;
-  --white:#f4f2fa;
-  --muted:#92909e;
-  --purple:#a78bfa;
-  --blue:#6c9cff;
-  --line:rgba(255,255,255,.12);
-  --mono:'DM Mono',monospace;
-  --font:'Manrope',sans-serif;
+  --bg: #08080c;
+  --surface: #101015;
+  --surface-light: #17171e;
+  --text: #f4f4f5;
+  --muted: #85858f;
+  --accent: #a78bfa;
+  --accent-2: #6d5dfc;
+  --border: rgba(255,255,255,.09);
+  --mono: "DM Mono", monospace;
+  --sans: "Manrope", sans-serif;
 }
 
-* { box-sizing:border-box; margin:0; padding:0; }
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
 html {
-  scroll-behavior:smooth;
-  scroll-padding-top:90px;
+  scroll-behavior: smooth;
+  scroll-padding-top: 90px;
 }
 
 body {
-  background:var(--bg);
-  color:var(--white);
-  font-family:var(--font);
-  overflow-x:hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  overflow-x: hidden;
+  line-height: 1.6;
 }
 
-a { color:inherit; text-decoration:none; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  opacity: .13;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+}
 
 ::selection {
-  background:var(--purple);
-  color:#08080c;
-}
-
-.noise {
-  position:fixed;
-  inset:0;
-  z-index:50;
-  pointer-events:none;
-  opacity:.025;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background: var(--accent);
+  color: #08080c;
 }
 
 .container {
-  width:min(1180px, calc(100% - 60px));
-  margin:auto;
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
 }
 
 .mono {
-  font-family:var(--mono);
-  text-transform:uppercase;
-  letter-spacing:2px;
-  font-size:10px;
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  font-size: 11px;
 }
 
-/* ЗАГРУЗКА */
+.muted {
+  color: var(--muted);
+}
+
+/* Загрузка */
 
 .loader {
-  position:fixed;
-  inset:0;
-  z-index:100;
-  background:#08080c;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  transition:opacity .7s,visibility .7s;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+  transition: opacity .7s ease, visibility .7s ease;
 }
 
-.loader.done {
-  opacity:0;
-  visibility:hidden;
+.loader.hidden {
+  opacity: 0;
+  visibility: hidden;
 }
 
-.loader-inner { width:220px; }
+.loader-inner {
+  text-align: center;
+}
 
 .loader-logo {
-  font-size:34px;
-  font-weight:800;
-  letter-spacing:-3px;
-  margin-bottom:22px;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -.07em;
 }
-
-.loader-logo span { color:var(--purple); }
 
 .loader-line {
-  height:2px;
-  background:#292733;
-  overflow:hidden;
-}
-
-.loader-progress {
-  height:100%;
-  width:0;
-  background:linear-gradient(90deg,var(--purple),var(--blue));
-  animation:loading 1.5s ease forwards;
-}
-
-.loader-text {
-  color:var(--muted);
-  margin-top:12px;
-}
-
-/* ФОН И ЭФФЕКТЫ */
-
-.cursor-glow {
-  position:fixed;
-  width:350px;
-  height:350px;
-  border-radius:50%;
-  pointer-events:none;
-  z-index:-1;
-  background:rgba(124,92,255,.09);
-  filter:blur(85px);
-  transform:translate(-50%,-50%);
-}
-
-.ambient {
-  position:fixed;
-  inset:0;
-  pointer-events:none;
-  z-index:-2;
-  background:
-    radial-gradient(ellipse at 15% 15%,rgba(104,72,190,.15),transparent 38%),
-    radial-gradient(ellipse at 85% 65%,rgba(55,100,190,.12),transparent 35%);
-}
-
-/* НАВИГАЦИЯ */
-
-.navbar {
-  position:fixed;
-  top:0;
-  left:0;
-  width:100%;
-  z-index:20;
-  border-bottom:1px solid transparent;
-  transition:.35s;
-}
-
-.navbar.scrolled {
-  background:rgba(8,8,12,.85);
-  backdrop-filter:blur(20px);
-  border-color:var(--line);
-}
-
-.nav {
-  height:82px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-}
-
-.logo {
-  font-size:25px;
-  font-weight:800;
-  letter-spacing:-2px;
-}
-
-.logo span { color:var(--purple); }
-
-.nav-links {
-  display:flex;
-  gap:34px;
-  color:#aaa7b5;
-  font-size:12px;
-}
-
-.nav-links a { transition:.3s; }
-.nav-links a:hover { color:var(--purple); }
-
-.nav-button {
-  border:1px solid rgba(167,139,250,.5);
-  padding:12px 18px;
-  border-radius:4px;
-  font:10px var(--mono);
-  transition:.3s;
-}
-
-.nav-button:hover {
-  background:var(--purple);
-  color:#08080c;
-}
-
-/* ГЛАВНЫЙ ЭКРАН */
-
-.hero {
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  position:relative;
-  padding:150px 0 110px;
-  overflow:hidden;
-}
-
-.hero-content {
-  position:relative;
-  z-index:2;
-  max-width:900px;
-}
-
-.eyebrow {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  color:#c2b1ff;
-  margin-bottom:32px;
-  animation:rise 1s .1s both;
-}
-
-.eyebrow::before {
-  content:"";
-  width:30px;
-  height:1px;
-  background:var(--purple);
-}
-
-.hero h1 {
-  font-size:clamp(65px,10.5vw,132px);
-  line-height:.91;
-  letter-spacing:-.095em;
-  font-weight:700;
-  animation:rise 1s .2s both;
-}
-
-.gradient {
-  background:linear-gradient(100deg,#d6c5ff,#9a8bff 45%,#75b9ff);
-  color:transparent;
-  -webkit-background-clip:text;
-  background-clip:text;
-}
-
-.hero-description {
-  max-width:510px;
-  color:var(--muted);
-  line-height:1.9;
-  font-size:15px;
-  margin-top:32px;
-  animation:rise 1s .35s both;
-}
-
-.hero-buttons {
-  display:flex;
-  flex-wrap:wrap;
-  gap:14px;
-  margin-top:35px;
-  animation:rise 1s .45s both;
-}
-
-.btn {
-  padding:16px 22px;
-  display:inline-flex;
-  align-items:center;
-  gap:22px;
-  font-size:11px;
-  font-weight:700;
-  border-radius:3px;
-  transition:.3s;
-}
-
-.btn-primary {
-  background:#eee9ff;
-  color:#0a0910;
-}
-
-.btn-primary:hover {
-  transform:translateY(-5px);
-  box-shadow:0 12px 35px #a78bfa44;
-}
-
-.btn-outline { border:1px solid var(--line); }
-
-.btn-outline:hover {
-  border-color:var(--purple);
-  color:var(--purple);
-}
-
-.hero-orb {
-  position:absolute;
-  right:-120px;
-  top:18%;
-  width:550px;
-  height:550px;
-  border:1px solid #a78bfa22;
-  border-radius:50%;
-  animation:rotate 35s linear infinite;
-}
-
-.hero-orb::before,
-.hero-orb::after {
-  content:"";
-  position:absolute;
-  inset:55px;
-  border:1px solid #a78bfa24;
-  border-radius:50%;
-}
-
-.hero-orb::after {
-  inset:120px;
-  border-color:#6c9cff30;
-}
-
-.orb-core {
-  position:absolute;
-  inset:36%;
-  border-radius:35%;
-  background:linear-gradient(135deg,#c7b2ff,#5f65bb);
-  box-shadow:0 0 100px #9272ff55;
-  transform:rotate(25deg);
-  animation:float 6s ease-in-out infinite;
-}
-
-.hero-bottom {
-  position:absolute;
-  bottom:35px;
-  left:0;
-  right:0;
-  display:flex;
-  justify-content:space-between;
-  color:#777583;
-}
-
-/* БЕГУЩАЯ СТРОКА */
-
-.marquee {
-  overflow:hidden;
-  border-block:1px solid var(--line);
-  padding:23px 0;
-  background:#ffffff04;
-}
-
-.marquee-track {
-  width:max-content;
-  display:flex;
-  gap:45px;
-  animation:marquee 28s linear infinite;
-  font:11px var(--mono);
-  color:#aaa7b5;
-  letter-spacing:2px;
-}
-
-.marquee-track span { color:var(--purple); }
-
-/* ОБЩИЕ СТИЛИ РАЗДЕЛОВ */
-
-section:not(.hero) { padding:120px 0; }
-
-.section-label {
-  color:var(--purple);
-  margin-bottom:20px;
-}
-
-.section-title {
-  font-size:clamp(40px,6vw,76px);
-  line-height:1;
-  letter-spacing:-.08em;
-  font-weight:700;
-}
-
-.section-description {
-  max-width:480px;
-  color:var(--muted);
-  line-height:1.9;
-  font-size:14px;
-  margin-top:24px;
-}
-
-/* О ПРОЕКТЕ */
-
-.about-grid {
-  display:grid;
-  grid-template-columns:1.2fr .8fr;
-  gap:80px;
-  align-items:center;
-}
-
-.about-visual {
-  min-height:320px;
-  border:1px solid var(--line);
-  border-radius:5px;
-  background:
-    radial-gradient(circle at 50% 50%,#a78bfa35,transparent 55%),
-    #111018;
-  display:grid;
-  place-items:center;
-  position:relative;
-  overflow:hidden;
-}
-
-.about-visual::before,
-.about-visual::after {
-  content:"";
-  position:absolute;
-  width:220px;
-  height:220px;
-  border:1px solid #a78bfa55;
-  border-radius:50%;
-  animation:rotate 20s linear infinite;
-}
-
-.about-visual::after {
-  width:160px;
-  height:160px;
-  animation-direction:reverse;
-}
-
-.about-symbol {
-  font-size:90px;
-  font-weight:800;
-  letter-spacing:-12px;
-  z-index:1;
-}
-
-.about-symbol span { color:var(--purple); }
-
-/* УСЛУГИ */
-
-.services {
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:15px;
-  margin-top:55px;
-}
-
-.service {
-  padding:36px;
-  min-height:240px;
-  background:linear-gradient(145deg,#14131c,#0d0d13);
-  border:1px solid var(--line);
-  transition:.4s;
-  position:relative;
-  overflow:hidden;
-}
-
-.service:hover {
-  transform:translateY(-8px);
-  border-color:#a78bfa77;
-}
-
-.service-number { color:var(--purple); }
-
-.service-icon {
-  font-size:30px;
-  margin:35px 0 20px;
-  color:#c4b5fd;
-}
-
-.service h3 {
-  font-size:21px;
-  margin-bottom:12px;
-}
-
-.service p {
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.8;
-}
-
-/* ПРОЕКТЫ */
-
-.projects {
-  background:#0b0a10;
-  border-block:1px solid var(--line);
-}
-
-.project-grid {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:18px;
-  margin-top:55px;
-}
-
-.project {
-  min-height:390px;
-  position:relative;
-  overflow:hidden;
-  border:1px solid var(--line);
-  background:#111019;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  padding:28px;
-  transition:.4s;
-}
-
-.project:hover {
-  border-color:#a78bfa77;
-  transform:translateY(-5px);
-}
-
-.project-art {
-  position:absolute;
-  inset:0;
-  opacity:.85;
-  transition:.6s;
-}
-
-.project:hover .project-art { transform:scale(1.06); }
-
-.art-one {
-  background:radial-gradient(ellipse at 70% 30%,#a78bfa55,transparent 50%),linear-gradient(135deg,#211c35,#101018);
-}
-
-.art-two {
-  background:radial-gradient(ellipse at 65% 35%,#5f9fff55,transparent 50%),linear-gradient(135deg,#131e30,#101018);
-}
-
-.art-three {
-  background:radial-gradient(ellipse at 65% 35%,#e09aff44,transparent 50%),linear-gradient(135deg,#28182d,#101018);
-}
-
-.art-four {
-  background:radial-gradient(ellipse at 65% 35%,#75dfd044,transparent 50%),linear-gradient(135deg,#142b2a,#101018);
-}
-
-.project-window {
-  position:absolute;
-  width:55%;
-  height:55%;
-  right:8%;
-  top:22%;
-  border:1px solid #ffffff44;
-  border-radius:8px;
-  background:#101019dd;
-  backdrop-filter:blur(10px);
-  transform:rotate(5deg);
-  padding:15px;
-  box-shadow:0 20px 70px #0008;
-}
-
-.window-bar {
-  height:5px;
-  width:45%;
-  background:#ffffff55;
-  border-radius:5px;
-  margin-bottom:18px;
-}
-
-.window-line {
-  height:7px;
-  width:90%;
-  border-radius:5px;
-  background:#ffffff20;
-  margin:12px 0;
-}
-
-.window-line.short { width:55%; }
-
-.window-block {
-  height:75px;
-  border-radius:5px;
-  background:linear-gradient(120deg,#a78bfa55,#6c9cff33);
-  margin-top:18px;
-}
-
-.project-content,
-.project-footer {
-  position:relative;
-  z-index:2;
-}
-
-.project-tag {
-  color:#c4b5fd;
-  font:10px var(--mono);
-  letter-spacing:2px;
-}
-
-.project h3 {
-  font-size:27px;
-  margin:10px 0;
-  letter-spacing:-1px;
-}
-
-.project p {
-  max-width:280px;
-  font-size:12px;
-  color:#aaa7b5;
-  line-height:1.8;
-}
-
-.project-footer {
-  display:flex;
-  justify-content:space-between;
-  font:10px var(--mono);
-  color:#c4b5fd;
-}
-
-/* ЭТАПЫ РАБОТЫ */
-
-.process-grid {
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:24px;
-  margin-top:60px;
-}
-
-.process-item {
-  border-top:1px solid var(--line);
-  padding-top:25px;
-}
-
-.process-number {
-  color:var(--purple);
-  font:11px var(--mono);
-}
-
-.process-item h3 {
-  font-size:19px;
-  margin:30px 0 13px;
-}
-
-.process-item p {
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.8;
-}
-
-/* КОНТАКТЫ */
-
-.contact-box {
-  border:1px solid #a78bfa44;
-  padding:85px 35px;
-  text-align:center;
-  background:
-    radial-gradient(ellipse at 50% 110%,#9672ff28,transparent 60%),
-    #111019;
-}
-
-.contact-box .section-description {
-  margin:25px auto 32px;
-}
-
-.contact-email {
-  display:block;
-  color:#c4b5fd;
-  margin-top:25px;
-  font:12px var(--mono);
-}
-
-/* ПОДВАЛ */
-
-footer {
-  padding:28px 0;
-  border-top:1px solid var(--line);
-}
-
-.footer-inner {
-  display:flex;
-  justify-content:space-between;
-  gap:20px;
-  color:#777583;
-  font:10px var(--mono);
-}
-
-/* АНИМАЦИИ */
-
-.reveal {
-  opacity:0;
-  transform:translateY(35px);
-  transition:opacity .8s ease,transform .8s ease;
-}
-
-.reveal.visible {
-  opacity:1;
-  transform:translateY(0);
-}
-
-@keyframes rise {
-  from { opacity:0; transform:translateY(35px); }
-  to { opacity:1; transform:translateY(0); }
+  width: 140px;
+  height: 2px;
+  margin: 18px auto 0;
+  background: #22222b;
+  overflow: hidden;
+}
+
+.loader-line::after {
+  content: "";
+  display: block;
+  width: 45%;
+  height: 100%;
+  background: var(--accent);
+  animation: loading 1s ease-in-out infinite;
 }
 
 @keyframes loading {
-  to { width:100%; }
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
 }
 
-@keyframes rotate {
-  to { transform:rotate(360deg); }
+/* Навигация */
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  border-bottom: 1px solid transparent;
+  transition: background .3s, border-color .3s;
 }
 
-@keyframes float {
-  0%,100% { transform:translateY(0) rotate(25deg); }
-  50% { transform:translateY(-20px) rotate(35deg); }
+.header.scrolled {
+  background: rgba(8,8,12,.82);
+  backdrop-filter: blur(18px);
+  border-color: var(--border);
 }
 
-@keyframes marquee {
-  to { transform:translateX(-50%); }
+.nav {
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
-/* МОБИЛЬНАЯ ВЕРСИЯ */
-
-@media(max-width:800px) {
-  .container { width:calc(100% - 36px); }
-  .nav { height:70px; }
-  .nav-links { display:none; }
-  .hero { min-height:850px; }
-  .hero h1 { font-size:clamp(60px,14vw,100px); }
-  .hero-orb { width:300px; height:300px; right:-180px; top:48%; }
-  .about-grid { grid-template-columns:1fr; gap:35px; }
-  .services { grid-template-columns:1fr; }
-  .project-grid { grid-template-columns:1fr; }
-  .process-grid { grid-template-columns:1fr 1fr; }
-  section:not(.hero) { padding:85px 0; }
-  .footer-inner { flex-direction:column; text-align:center; }
+.logo {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -.08em;
 }
 
-@media(max-width:480px) {
-  .hero h1 { font-size:58px; }
-  .hero-description { font-size:13px; }
-  .hero-bottom { font-size:8px; }
-  .process-grid { grid-template-columns:1fr; }
-  .project { min-height:350px; }
-  .contact-box { padding:65px 20px; }
+.logo span {
+  color: var(--accent);
 }
 
-@media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after {
-    animation-duration:.01ms!important;
-    transition-duration:.01ms!important;
-    scroll-behavior:auto!important;
-  }
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 34px;
 }
+
+.nav-links a {
+  color: var(--muted);
+  font-size: 12px;
+  transition: color .25s;
+}
+
+.nav-links a:hover {
+  color: var(--text);
+}
+
+.nav-contact {
+  border: 1px solid var(--border);
+  padding: 11px 18px;
+  border-radius: 3px;
+  color: var(--text) !important;
+}
+
+.nav-contact:hover {
+  border-color: var(--accent);
+}
+
+/* Главный экран */
+
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: 140px 0 100px;
+  overflow: hidden;
+}
+
+.hero-glow {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  right: -180px;
+  top: 5%;
+  background: radial-gradient(circle, rgba(109,93,252,.17), transparent 68%);
+  pointer-events: none;
+}
+
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  opacity: .2;
+  background-image:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 70px 70px;
+  mask-image: linear-gradient(to bottom, black, transparent 90%);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 850px;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--accent);
+  margin-bottom: 30px;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: var(--accent);
+}
+
+.hero h1 {
+  font-size: clamp(52px, 9vw, 112px);
+  line-height: .98;
+  letter-spacing: -.085em;
+  font-weight: 800;
+  margin-bottom: 32px;
+}
+
+.hero h1 span {
+  color: var(--accent);
+}
+
+.hero-description {
+  max-width: 540px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.9;
+  margin-bottom: 38px;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 15px 23px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  transition: .3s ease;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #09080e;
+  border-color: var(--accent);
+}
+
+.btn-primary:hover {
+  background: #c4b5fd;
+  transform: translateY(-3px);
+}
+
+.btn-outline:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-3px);
+}
+
+.hero-index {
+  position: absolute;
+  right: 0;
+  bottom: 45px;
+  color: #555560;
+}
+
+/* Общие разделы */
+
+.section {
+  padding: 130px 0;
+  position: relative;
+}
+
+.section-label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--accent);
+  margin-bottom: 22px;
+}
+
+.section-label span {
+  color: var(--muted);
+}
+
+.section-title {
+  font-size: clamp(38px, 6vw, 68px);
+  line-height: 1.08;
+  letter-spacing: -.07em;
+  font-weight: 800;
+  max-width: 760px;
+}
+
+.section-title span {
+  color: var(--accent);
+}
+
+/* О проекте */
+
+.about {
+  border-top: 1px solid var(--border);
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 90px;
+  align-items: start;
+}
+
+.about-text {
+  padding-top: 55px;
+}
+
+.about-text p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 2;
+  margin-bottom: 20px;
+}
+
+.about-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 35px;
+}
+
+.stat {
+  padding: 24px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.stat-number {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -.06em;
+  color: var(--accent);
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+/* Конец первой части CSS */
 </style>
 </head>
-
 <body>
-
-<div class="loader" id="loader">
-  <div class="loader-inner">
-    <div class="loader-logo">Repid<span>X</span>®</div>
-    <div class="loader-line"><div class="loader-progress"></div></div>
-    <div class="loader-text mono">ЗАГРУЗКА САЙТА...</div>
-  </div>
-</div>
-
-<div class="noise"></div>
-<div class="ambient"></div>
-<div class="cursor-glow" id="glow"></div>
-
-<header class="navbar" id="navbar">
-  <div class="container nav">
-    <a class="logo" href="#home">Repid<span>X</span>®</a>
-
-    <nav class="nav-links">
-      <a href="#about">Обо мне</a>
-      <a href="#services">Услуги</a>
-      <a href="#projects">Проекты</a>
-      <a href="#process">Этапы работы</a>
-    </nav>
-
-    <a class="nav-button" href="#contact">СВЯЗАТЬСЯ ↗</a>
-  </div>
-</header>
-
-<main>
-
-<section class="hero" id="home">
-  <div class="hero-orb">
-    <div class="orb-core"></div>
+  
+  <!-- Загрузочный экран -->
+  <div class="loader">
+    <div class="loader-inner">
+      <div class="loader-logo">Repid<span style="color:#a78bfa">X</span></div>
+      <div class="loader-line"></div>
+      <div class="mono muted" style="margin-top:14px">Загрузка цифрового опыта</div>
+    </div>
   </div>
 
-  <div class="container">
-    <div class="hero-content">
-      <div class="eyebrow mono">
-        НЕЗАВИСИМЫЙ РАЗРАБОТЧИК / 2026
+  <!-- Навигация -->
+  <header class="header">
+    <div class="container nav">
+      <a href="#home" class="logo">Repid<span>X</span><sup>®</sup></a>
+
+      <nav class="nav-links">
+        <a href="#about">О проекте</a>
+        <a href="#services">Услуги</a>
+        <a href="#projects">Проекты</a>
+        <a href="#contact" class="nav-contact">Связаться ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Главный экран -->
+    <section class="hero" id="home">
+      <div class="hero-grid"></div>
+      <div class="hero-glow"></div>
+
+      <div class="container">
+        <div class="hero-content reveal">
+          <div class="eyebrow mono">Цифровая разработка / 2026</div>
+
+          <h1>
+            Создаём<br>
+            цифровое<br>
+            <span>будущее.</span>
+          </h1>
+
+          <p class="hero-description">
+            Разрабатываем современные сайты, веб-приложения
+            и цифровые продукты. Превращаем идеи в удобные,
+            быстрые и впечатляющие решения.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#projects" class="btn btn-primary">
+              Смотреть проекты ↗
+            </a>
+            <a href="#contact" class="btn btn-outline">
+              Обсудить идею
+            </a>
+          </div>
+        </div>
       </div>
 
-      <h1>
-        Превращаю идеи<br>
-        в <span class="gradient">цифровые</span><br>
-        решения.
-      </h1>
+      <div class="hero-index mono">REPIDX — 001 / 2026</div>
+    </section>
 
-      <p class="hero-description">
-        Создаю современные сайты, веб-приложения и цифровые продукты.
-        От первой идеи до готового проекта — с вниманием к каждой детали.
-      </p>
+    <!-- О проекте -->
+    <section class="section about" id="about">
+      <div class="container">
+        <div class="about-grid">
+          <div>
+            <div class="section-label mono">
+              01 <span>/ О проекте</span>
+            </div>
 
-      <div class="hero-buttons">
-        <a href="#projects" class="btn btn-primary">
-          МОИ ПРОЕКТЫ ↗
-        </a>
-        <a href="#about" class="btn btn-outline">
-          ОБО МНЕ ↓
-        </a>
+            <h2 class="section-title">
+              Идеи становятся<br>
+              <span>реальностью.</span>
+            </h2>
+          </div>
+
+          <div class="about-text">
+            <p>
+              RepidX — цифровая студия, ориентированная на создание
+              современных и функциональных цифровых решений.
+            </p>
+
+            <p>
+              Мы уделяем внимание каждой детали: от первой идеи
+              и визуального оформления до удобства использования
+              и технической реализации.
+            </p>
+
+            <p>
+              Наша цель — создавать продукты, которые выглядят
+              современно, работают быстро и помогают решать
+              реальные задачи.
+            </p>
+
+            <div class="about-stats">
+              <div class="stat">
+                <div class="stat-number">01</div>
+                <div class="stat-label mono">Идея</div>
+              </div>
+
+              <div class="stat">
+                <div class="stat-number">02</div>
+                <div class="stat-label mono">Дизайн</div>
+              </div>
+
+              <div class="stat">
+                <div class="stat-number">03</div>
+                <div class="stat-label mono">Разработка</div>
+              </div>
+
+              <div class="stat">
+                <div class="stat-number">04</div>
+                <div class="stat-label mono">Результат</div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div class="hero-bottom mono">
-      <span>ПРОКРУТИТЕ ВНИЗ ↓</span>
-      <span>ИДЕИ · ДИЗАЙН · РАЗРАБОТКА</span>
-    </div>
-  </div>
-</section>
-
-<div class="marquee">
-  <div class="marquee-track">
-    <span>РАЗРАБОТКА САЙТОВ</span> ✳
-    ВЕБ-ПРИЛОЖЕНИЯ ✳
-    ЦИФРОВЫЕ ПРОДУКТЫ ✳
-    СОВРЕМЕННЫЙ ДИЗАЙН ✳
-    ПРОТОТИПЫ ✳
-    АВТОМАТИЗАЦИЯ ✳
-    <span>РАЗРАБОТКА САЙТОВ</span> ✳
-    ВЕБ-ПРИЛОЖЕНИЯ ✳
-    ЦИФРОВЫЕ ПРОДУКТЫ ✳
-    СОВРЕМЕННЫЙ ДИЗАЙН ✳
-    ПРОТОТИПЫ ✳
-    АВТОМАТИЗАЦИЯ ✳
-  </div>
-</div>
-
-<section id="about">
-  <div class="container about-grid">
-    <div class="reveal">
-      <div class="section-label mono">01 / ОБО МНЕ</div>
-      <h2 class="section-title">
-        Технологии<br>
-        и <span class="gradient">воображение.</span>
-      </h2>
-      <p class="section-description">
-        RepidX — пространство для создания современных цифровых решений.
-        Я превращаю идеи в работающие сайты, приложения и продукты.
-        Для меня важны качество, удобство и внимание к деталям.
-      </p>
-    </div>
-
-    <div class="about-visual reveal">
-      <div class="about-symbol">R<span>X</span></div>
-    </div>
-  </div>
-</section>
-
-<section id="services">
-  <div class="container">
-    <div class="reveal">
-      <div class="section-label mono">02 / ЧТО Я СОЗДАЮ</div>
-      <h2 class="section-title">
-        Один подход.<br>
-        <span class="gradient">Много возможностей.</span>
-      </h2>
-      <p class="section-description">
-        Основное направление — разработка цифровых продуктов:
-        от небольших сайтов до интерактивных веб-приложений.
-      </p>
-    </div>
-
-    <div class="services">
-      <article class="service reveal">
-        <div class="service-number mono">01 / САЙТЫ</div>
-        <div class="service-icon">↗</div>
-        <h3>Сайты</h3>
-        <p>
-          Современные сайты и посадочные страницы с адаптивным дизайном,
-          плавными анимациями и запоминающимся оформлением.
-        </p>
-      </article>
-
-      <article class="service reveal">
-        <div class="service-number mono">02 / ПРИЛОЖЕНИЯ</div>
-        <div class="service-icon">⌘</div>
-        <h3>Веб-приложения</h3>
-        <p>
-          Интерактивные веб-приложения, панели управления и полезные
-          цифровые инструменты для решения реальных задач.
-        </p>
-      </article>
-
-      <article class="service reveal">
-        <div class="service-number mono">03 / MVP</div>
-        <div class="service-icon">◈</div>
-        <h3>MVP и прототипы</h3>
-        <p>
-          Превращение первоначальных идей в рабочие прототипы,
-          которые можно проверять, тестировать и развивать.
-        </p>
-      </article>
-
-      <article class="service reveal">
-        <div class="service-number mono">04 / АВТОМАТИЗАЦИЯ</div>
-        <div class="service-icon">✳</div>
-        <h3>Автоматизация</h3>
-        <p>
-          Настройка удобных рабочих процессов и цифровых инструментов,
-          которые помогают упростить повседневные задачи.
-        </p>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section class="projects" id="projects">
-  <div class="container">
-    <div class="reveal">
-      <div class="section-label mono">03 / ИЗБРАННЫЕ РАБОТЫ</div>
-      <h2 class="section-title">
-        Идеи становятся<br>
-        <span class="gradient">реальностью.</span>
-      </h2>
-      <p class="section-description">
-        Здесь представлены концепции и демонстрационные примеры
-        оформления цифровых продуктов.
-      </p>
-    </div>
-
-    <div class="project-grid">
-
-      <article class="project reveal">
-        <div class="project-art art-one"></div>
-        <div class="project-window">
-          <div class="window-bar"></div>
-          <div class="window-line"></div>
-          <div class="window-line short"></div>
-          <div class="window-block"></div>
+    <!-- Услуги -->
+    <section class="section" id="services">
+      <div class="container">
+        <div class="section-label mono">
+          02 <span>/ Что мы делаем</span>
         </div>
-        <div class="project-content">
-          <div class="project-tag">01 / КОНЦЕПЦИЯ САЙТА</div>
-          <h3>Цифровая вселенная</h3>
+
+        <h2 class="section-title">
+          Решения для<br>
+          <span>новых идей.</span>
+        </h2>
+
+        <div class="services-grid">
+          <article class="service-card">
+            <div class="service-number mono">01 / WEB</div>
+            <div class="service-icon">✳</div>
+            <h3>Создание сайтов</h3>
+            <p>
+              Современные сайты с продуманным дизайном,
+              адаптивной вёрсткой и высокой скоростью работы.
+            </p>
+            <span class="service-arrow">↗</span>
+          </article>
+
+          <article class="service-card">
+            <div class="service-number mono">02 / APP</div>
+            <div class="service-icon">⌘</div>
+            <h3>Веб-приложения</h3>
+            <p>
+              Интерактивные веб-продукты, панели управления
+              и удобные цифровые инструменты.
+            </p>
+            <span class="service-arrow">↗</span>
+          </article>
+
+          <article class="service-card">
+            <div class="service-number mono">03 / MVP</div>
+            <div class="service-icon">◇</div>
+            <h3>Разработка MVP</h3>
+            <p>
+              Помогаем превратить идею в первую рабочую
+              версию продукта для проверки концепции.
+            </p>
+            <span class="service-arrow">↗</span>
+          </article>
+
+          <article class="service-card">
+            <div class="service-number mono">04 / AUTO</div>
+            <div class="service-icon">⟳</div>
+            <h3>Автоматизация</h3>
+            <p>
+              Создаём цифровые инструменты, которые упрощают
+              процессы и помогают экономить время.
+            </p>
+            <span class="service-arrow">↗</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Проекты -->
+    <section class="section projects" id="projects">
+      <div class="container">
+        <div class="section-label mono">
+          03 <span>/ Избранные концепции</span>
+        </div>
+
+        <div class="projects-heading">
+          <h2 class="section-title">
+            Пространство<br>
+            <span>возможностей.</span>
+          </h2>
+          <p class="muted mono">ДЕМОНСТРАЦИОННЫЕ КОНЦЕПЦИИ</p>
+        </div>
+
+        <div class="projects-grid">
+          <article class="project reveal">
+            <div class="project-visual visual-one">
+              <div class="visual-orbit orbit-one"></div>
+              <div class="visual-orbit orbit-two"></div>
+              <div class="visual-core">R</div>
+              <div class="visual-caption mono">DIGITAL UNIVERSE / 001</div>
+            </div>
+            <div class="project-info">
+              <div>
+                <div class="project-type mono">ВЕБ-ДИЗАЙН</div>
+                <h3>Цифровая вселенная</h3>
+                <p>Концепция современного цифрового пространства.</p>
+              </div>
+              <span class="project-arrow">↗</span>
+            </div>
+          </article>
+
+          <article class="project reveal">
+            <div class="project-visual visual-two">
+              <div class="dashboard">
+                <div class="dashboard-top mono">АНАЛИТИКА / 2026</div>
+                <div class="dashboard-number">84.6%</div>
+                <div class="dashboard-label mono">ЭФФЕКТИВНОСТЬ</div>
+                <div class="dashboard-bars">
+                  <i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+              </div>
+              <div class="visual-caption mono">DATA SYSTEM / 002</div>
+            </div>
+            <div class="project-info">
+              <div>
+                <div class="project-type mono">ВЕБ-ПРИЛОЖЕНИЕ</div>
+                <h3>Панель аналитики</h3>
+                <p>Интерфейс для работы с данными и показателями.</p>
+              </div>
+              <span class="project-arrow">↗</span>
+            </div>
+          </article>
+
+          <article class="project reveal">
+            <div class="project-visual visual-three">
+              <div class="neon-shape"></div>
+              <div class="visual-caption mono">NEXT GENERATION / 003</div>
+            </div>
+            <div class="project-info">
+              <div>
+                <div class="project-type mono">ЦИФРОВОЙ ПРОДУКТ</div>
+                <h3>Следующее поколение</h3>
+                <p>Концепция минималистичного цифрового продукта.</p>
+              </div>
+              <span class="project-arrow">↗</span>
+            </div>
+          </article>
+
+          <article class="project reveal">
+            <div class="project-visual visual-four">
+              <div class="smart-window">
+                <div class="smart-dot"></div>
+                <div class="smart-lines">
+                  <i></i><i></i><i></i>
+                </div>
+                <div class="smart-circle">✦</div>
+              </div>
+              <div class="visual-caption mono">SMART SPACE / 004</div>
+            </div>
+            <div class="project-info">
+              <div>
+                <div class="project-type mono">ИНТЕРАКТИВНЫЙ ИНТЕРФЕЙС</div>
+                <h3>Умное пространство</h3>
+                <p>Идея удобной системы управления в одном месте.</p>
+              </div>
+              <span class="project-arrow">↗</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Этапы работы -->
+    <section class="section process" id="process">
+      <div class="container">
+        <div class="section-label mono">
+          04 <span>/ Как мы работаем</span>
+        </div>
+
+        <h2 class="section-title">
+          От идеи<br>
+          <span>до результата.</span>
+        </h2>
+
+        <div class="process-list">
+          <div class="process-item">
+            <span class="process-number mono">01</span>
+            <div>
+              <h3>Знакомство с задачей</h3>
+              <p>Изучаем идею, цели и основные требования.</p>
+            </div>
+            <span class="process-symbol">↗</span>
+          </div>
+
+          <div class="process-item">
+            <span class="process-number mono">02</span>
+            <div>
+              <h3>Планирование и дизайн</h3>
+              <p>Продумываем структуру и визуальное направление.</p>
+            </div>
+            <span class="process-symbol">↗</span>
+          </div>
+
+          <div class="process-item">
+            <span class="process-number mono">03</span>
+            <div>
+              <h3>Разработка</h3>
+              <p>Создаём и настраиваем цифровой продукт.</p>
+            </div>
+            <span class="process-symbol">↗</span>
+          </div>
+
+          <div class="process-item">
+            <span class="process-number mono">04</span>
+            <div>
+              <h3>Запуск</h3>
+              <p>Проверяем результат и готовим его к публикации.</p>
+            </div>
+            <span class="process-symbol">↗</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Контакты -->
+    <section class="section contact" id="contact">
+      <div class="container">
+        <div class="section-label mono">
+          05 <span>/ Контакты</span>
+        </div>
+
+        <div class="contact-content">
+          <h2 class="section-title">
+            Есть идея?<br>
+            <span>Давайте создадим.</span>
+          </h2>
+
           <p>
-            Концепция футуристичной главной страницы
-            с выразительной типографикой и ярким оформлением.
+            Расскажите о своей задумке — обсудим,
+            как превратить её в цифровой продукт.
           </p>
-        </div>
-        <div class="project-footer">
-          <span>ДИЗАЙН · ВЕБ</span><span>↗</span>
-        </div>
-      </article>
 
-      <article class="project reveal">
-        <div class="project-art art-two"></div>
-        <div class="project-window">
-          <div class="window-bar"></div>
-          <div class="window-block"></div>
-          <div class="window-line"></div>
-          <div class="window-line short"></div>
+          <a href="mailto:alexstyts1234@gmail.com" class="btn btn-primary">
+            Написать нам ↗
+          </a>
         </div>
-        <div class="project-content">
-          <div class="project-tag">02 / КОНЦЕПЦИЯ ПРИЛОЖЕНИЯ</div>
-          <h3>Панель аналитики</h3>
-          <p>
-            Концепция удобной панели управления
-            для наглядного представления информации.
-          </p>
-        </div>
-        <div class="project-footer">
-          <span>ПРИЛОЖЕНИЕ · ИНТЕРФЕЙС</span><span>↗</span>
-        </div>
-      </article>
 
-      <article class="project reveal">
-        <div class="project-art art-three"></div>
-        <div class="project-window">
-          <div class="window-bar"></div>
-          <div class="window-line"></div>
-          <div class="window-block"></div>
+        <div class="contact-email mono">
+          EMAIL / alexstyts1234@gmail.com
         </div>
-        <div class="project-content">
-          <div class="project-tag">03 / КОНЦЕПЦИЯ MVP</div>
-          <h3>Следующее поколение</h3>
-          <p>
-            Идея цифрового продукта, который можно
-         
+      </div>
+    </section>
+  </main>
+
+  <!-- Подвал -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a href="#home" class="logo">Repid<span>X</span><sup>®</sup></a>
+
+      <p class="mono muted">СОЗДАЁМ ЦИФРОВОЕ БУДУЩЕЕ.</p>
+
+      <span class="mono muted">© 2026 REPIDX</span>
+    </div>
+  </footer>
+
+  <!-- Дополнительные стили -->
+  <style>
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-top: 65px;
+    }
+
+    .service-card {
+      position: relative;
+      padding: 34px;
+      min-height: 270px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: .3s ease;
+    }
+
+    .service-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-5px);
+    }
+
+    .service-number,
+    .project-type {
+      color: var(--accent);
+    }
+
+    .service-icon {
+      font-size: 32px;
+      color: var(--accent);
+      margin: 22px 0;
+    }
+
+    .service-card h3,
+    .project-info h3 {
+      font-size: 21px;
+      margin-bottom: 10px;
+    }
+
+    .service-card p,
+    .project-info p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+      max-width: 380px;
+    }
+
+    .service-arrow {
+      position: absolute;
+      right: 30px;
+      bottom: 25px;
+      color: var(--accent);
+    }
+
+    .projects {
+      border-top: 1px solid var(--border);
+      background: #0b0b10;
+    }
+
+    .projects-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .projects-heading > p {
+      padding-bottom: 8px;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 40px 18px;
+      margin-top: 65px;
+    }
+
+    .project-visual {
+      height: 330px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #14131e;
+      border: 1px solid var(--border);
+    }
+
+    .visual-one {
+      background: radial-gradient(circle at center, #40316f, #171323 65%);
+    }
+
+    .visual-orbit {
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      border: 1px solid rgba(196,181,253,.5);
+      border-radius: 50%;
+      transform: rotate(-35deg) scaleY(.5);
+    }
+
+    .orbit-two {
+      transform: rotate(45deg) scaleY(.5);
+      width: 260px;
+      height: 260px;
+    }
+
+    .visual-core {
+      width: 75px;
+      height: 75px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #111;
+      font-size: 30px;
+      font-weight: 800;
+      box-shadow: 0 0 60px rgba(167,139,250,.6);
+    }
+
+    .visual-two {
+      background: radial-gradient(circle at 70% 30%, #263b51, #10151e 70%);
+    }
+
+    .dashboard {
+      width: 75%;
+      padding: 25px;
+      background: rgba(8,12,20,.75);
+      border: 1px solid rgba(255,255,255,.15);
+      backdrop-filter: blur(10px);
+    }
+
+    .dashboard-top,
+    .dashboard-label {
+      color: #9da9b8;
+      font-size: 9px;
+    }
+
+    .dashboard-number {
+      font-size: 48px;
+      font-weight: 800;
+      margin-top: 15px;
+      color: #b7d8ff;
+    }
+
+    .dashboard-bars {
+      height: 65px;
+      display: flex;
+      align-items: end;
+      gap: 9px;
+      margin-top: 20px;
+    }
+
+    .dashboard-bars i {
+      flex: 1;
+      height: 40%;
+      background: #638cc2;
+    }
+
+    .dashboard-bars i:nth-child(2) { height: 70%; }
+    .dashboard-bars i:nth-child(3) { height: 50%; }
+    .dashboard-bars i:nth-child(4) { height: 90%; }
+    .dashboard-bars i:nth-child(5) { height: 65%; }
+    .dashboard-bars i:nth-child(6) { height: 100%; }
+
+    .visual-three {
+      background: radial-gradient(circle at center, #49265b, #17101e 70%);
+    }
+
+    .neon-shape {
+      width: 145px;
+      height: 145px;
+      border: 2px solid #d6a5ff;
+      transform: rotate(45deg);
+      box-shadow: 0 0 35px rgba(214,165,255,.5),
+                  inset 0 0 35px rgba(214,165,255,.2);
+    }
+
+    .visual-four {
+      background: radial-gradient(circle at center, #244c50, #10191c 70%);
+    }
+
+    .smart-window {
+      width: 190px;
+      height: 150px;
+      padding: 17px;
+      background: rgba(10,30,31,.8);
+      border: 1px solid rgba(139,255,225,.3);
+      position: relative;
+    }
+
+    .smart-dot {
+      width: 7px;
+      height: 7px;
+      background: #8bffe1;
+      border-radius: 50%;
+    }
+
+    .smart-lines {
+      display: grid;
+      gap: 9px;
+      margin-top: 20px;
+    }
+
+    .smart-lines i {
+      height: 4px;
+      width: 70%;
+      background: rgba(139,255,225,.35);
+    }
+
+    .smart-lines i:nth-child(2) { width: 45%; }
+    .smart-lines i:nth-child(3) { width: 60%; }
+
+    .smart-circle {
+      position: absolute;
+      right: 18px;
+      bottom: 15px;
+      color: #8bffe1;
+      font-size: 35px;
+    }
+
+    .visual-caption {
+      position: absolute;
+      bottom: 18px;
+      left: 20px;
+      color: rgba(255,255,255,.55);
+      font-size: 9px;
+    }
+
+    .project-info {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      padding-top: 22px;
+      gap: 15px;
+    }
+
+    .project-arrow {
+      color: var(--accent);
+      font-size: 22px;
+    }
+
+    .project-type {
+      font-size: 9px;
+      margin-bottom: 9px;
+    }
+
+    .process {
+      border-top: 1px solid var(--border);
+    }
+
+    .process-list {
+      margin-top: 60px;
+      border-top: 1px solid var(--border);
+    }
+
+    .process-item {
+      display: grid;
+      grid-template-columns: 80px 1fr 30px;
+      align-items: center;
+      gap: 20px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .process-number,
+    .process-symbol {
+      color: var(--accent);
+    }
+
+    .process-item h3 {
+      font-size: 18px;
+      margin-bottom: 5px;
+    }
+
+    .process-item p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .contact {
+      border-top: 1px solid var(--border);
+      background: radial-gradient(ellipse at 70% 70%, #211a3a, transparent 60%);
+    }
+
+    .contact-content {
+      max-width: 750px;
+    }
+
+    .contact-content > p {
+      color: var(--muted);
+      margin: 25px 0 30px;
+      max-width: 470px;
+      line-height: 1.9;
+    }
+
+    .contact-email {
+      border-top: 1px solid var(--border);
+      margin-top: 90px;
+      padding-top: 25px;
+      color: var(--muted);
+    }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 30px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(25px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 760px) {
+      .container {
+        width: calc(100% - 36px);
+      }
+
+      .nav {
+        height: 70px;
+      }
+
+      .nav-links {
+        gap: 13px;
+      }
+
+      .nav-links a {
+        font-size: 10px;
+      }
+
+      .nav-links a:nth-child(1),
+      .nav-links a:nth-child(2) {
+        display: none;
+      }
+
+      .nav-contact {
+        padding: 9px 11px;
+      }
+
+      .hero {
+        min-height: 90vh;
+      }
+
+      .hero h1 {
+        font-size: clamp(55px, 15vw, 85px);
+      }
+
+      .hero-description {
+        font-size: 14px;
+      }
+
+      .section {
+        padding: 85px 0;
+      }
+
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+
+      .about-text {
+        padding-top: 10px;
+      }
+
+      .services-grid,
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .projects-heading {
+        display: block;
+      }
+
+      .projects-heading > p {
+        margin-top: 20px;
+      }
+
+      .project-visual {
+        height: 270px;
+      }
+
+      .process-item {
+        grid-template-columns: 40px 1fr 20px;
+        gap: 12px;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .contact-email {
+        font-size: 9px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+
+  <!-- JavaScript -->
+  <script>
+    // Скрытие загрузочного экрана
+    window.addEventListener("load", () => {
+      const loader = document.querySelector(".loader");
+
+      setTimeout(() => {
+        loader.classList.add("hidden");
+      }, 500);
+    });
+
+    // Изменение навигации при прокрутке
+    const header = document.querySelector(".header");
+
+    window.addEventListener("scroll", () => {
+      header.classList.toggle("scrolled", window.scrollY > 40);
+    });
+
+    // Появление элементов при прокрутке
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {
+      threshold: 0.12
+    });
+
+    document.querySelectorAll(
+      ".section-title, .service-card, .project, .process-item, .about-text"
+    ).forEach((element) => {
+      element.classList.add("reveal");
+      observer.observe(element);
+    });
+
+    // Плавная прокрутка по ссылкам
+    document.querySelectorAll('a[href^="#"]').forEach((link) => {
+      link.addEventListener("click", (event) => {
+        const target = document.querySelector(link.getAttribute("href"));
+
+        if (target) {
+          event.preventDefault();
+          target.scrollIntoView({
+            behavior: "smooth"
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+
