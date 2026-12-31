@@ -1235,6 +1235,515 @@ button {
       });
     });
   </script>
+
+<!-- ===== МОИ ПРОЕКТЫ REPIDX ===== -->
+
+<section class="section demo-projects" id="projects">
+<style>
+.demo-projects .demo-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:20px;
+  margin-bottom:30px;
+}
+.demo-projects .demo-heading p,
+.demo-projects .demo-type,
+.demo-projects .art-tag {
+  color:#a78bfa;
+  font-size:11px;
+  letter-spacing:1.5px;
+}
+.demo-projects .demo-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:28px;
+}
+.demo-projects .demo-card { min-width:0; }
+.demo-projects .demo-open {
+  display:block;
+  width:100%;
+  padding:0;
+  border:0;
+  background:none;
+  cursor:pointer;
+  text-align:left;
+}
+.demo-projects .demo-art {
+  position:relative;
+  height:270px;
+  overflow:hidden;
+  border:1px solid #ffffff20;
+  border-radius:14px;
+  transition:.3s;
+}
+.demo-projects .demo-open:hover .demo-art {
+  transform:translateY(-5px);
+  border-color:#a78bfa;
+}
+.demo-projects .nova-nav,
+.demo-projects .velora-nav,
+.demo-projects .orbit-nav,
+.demo-projects .task-nav {
+  position:relative;
+  z-index:2;
+  display:flex;
+  justify-content:space-between;
+  padding:20px;
+  font-size:12px;
+}
+.demo-projects .nova-nav span,
+.demo-projects .velora-nav span,
+.demo-projects .orbit-nav span,
+.demo-projects .task-nav span {
+  font-size:9px;
+  opacity:.7;
+}
+.demo-projects .art-tag {
+  position:absolute;
+  bottom:17px;
+  left:20px;
+  z-index:3;
+}
+.demo-projects .art-nova {
+  background:radial-gradient(circle at 75% 55%,#9a654b,#34221e 48%,#171313);
+  color:#fff3e7;
+}
+.demo-projects .art-velora {
+  background:linear-gradient(130deg,#d9c9b8,#a18a77 55%,#51443e);
+  color:#211b19;
+}
+.demo-projects .art-orbit {
+  background:radial-gradient(circle at 80% 20%,#34316b,#111326 65%);
+  color:#e7e7ff;
+}
+.demo-projects .art-task {
+  background:linear-gradient(135deg,#172c2a,#101817 70%);
+  color:#e5fff5;
+}
+.demo-projects .nova-content,
+.demo-projects .velora-content,
+.demo-projects .orbit-content,
+.demo-projects .task-content {
+  position:relative;
+  z-index:2;
+  padding:20px 25px;
+}
+.demo-projects .nova-content span,
+.demo-projects .velora-content span,
+.demo-projects .orbit-content span,
+.demo-projects .task-content span {
+  font-size:9px;
+  letter-spacing:2px;
+  opacity:.7;
+}
+.demo-projects .nova-content strong,
+.demo-projects .velora-content strong,
+.demo-projects .task-content strong {
+  display:block;
+  margin:12px 0;
+  font-size:clamp(30px,5vw,48px);
+  line-height:1.02;
+}
+.demo-projects .nova-content i,
+.demo-projects .velora-content i {
+  font-size:10px;
+  font-style:normal;
+}
+.demo-projects .velora-shape {
+  position:absolute;
+  right:12%;
+  bottom:-30px;
+  width:150px;
+  height:190px;
+  border-radius:80px 80px 15px 15px;
+  background:linear-gradient(140deg,#f1e7db,#8b7465);
+  transform:rotate(-15deg);
+}
+.demo-projects .orbit-content strong {
+  display:block;
+  margin-top:15px;
+  color:#b6a4ff;
+  font-size:48px;
+}
+.demo-projects .orbit-content small { opacity:.7; }
+.demo-projects .orbit-chart {
+  display:flex;
+  align-items:end;
+  gap:9px;
+  height:65px;
+  margin-top:15px;
+}
+.demo-projects .orbit-chart i {
+  flex:1;
+  border-radius:5px 5px 0 0;
+  background:linear-gradient(#a78bfa,#5141a5);
+}
+.demo-projects .orbit-chart i:nth-child(1){height:35%}
+.demo-projects .orbit-chart i:nth-child(2){height:60%}
+.demo-projects .orbit-chart i:nth-child(3){height:45%}
+.demo-projects .orbit-chart i:nth-child(4){height:80%}
+.demo-projects .orbit-chart i:nth-child(5){height:55%}
+.demo-projects .orbit-chart i:nth-child(6){height:95%}
+.demo-projects .orbit-chart i:nth-child(7){height:75%}
+.demo-projects .task-list {
+  display:grid;
+  gap:7px;
+  margin-top:14px;
+  max-width:210px;
+}
+.demo-projects .task-list i {
+  padding:7px 10px;
+  border:1px solid #ffffff20;
+  border-radius:6px;
+  background:#ffffff0b;
+  font-size:10px;
+  font-style:normal;
+}
+.demo-projects .demo-card-info {
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  padding-top:17px;
+}
+.demo-projects .demo-card-info h3 { margin:7px 0; }
+.demo-projects .demo-card-info p {
+  margin:0;
+  opacity:.65;
+  font-size:13px;
+  line-height:1.6;
+}
+.demo-projects .demo-arrow { font-size:22px; }
+
+/* Большое окно */
+
+.demo-modal {
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:65px 75px;
+  background:rgba(5,5,10,.95);
+  backdrop-filter:blur(15px);
+}
+.demo-modal.is-open { display:flex; }
+.demo-modal-content {
+  width:min(850px,100%);
+  max-height:85vh;
+  overflow-y:auto;
+  animation:demoAppear .25s ease;
+}
+.demo-modal-visual .demo-art {
+  height:min(55vh,480px);
+  min-height:300px;
+}
+.demo-modal-visual .nova-content strong,
+.demo-modal-visual .velora-content strong,
+.demo-modal-visual .task-content strong {
+  font-size:clamp(42px,7vw,76px);
+}
+.demo-modal-visual .orbit-content strong { font-size:70px; }
+.demo-modal-info {
+  padding:22px 5px;
+  color:white;
+}
+.demo-modal-info h2 {
+  margin:8px 0;
+  font-size:28px;
+}
+.demo-modal-info p {
+  opacity:.7;
+  line-height:1.6;
+}
+.demo-modal-count {
+  color:#a78bfa;
+  font-size:12px;
+}
+.demo-modal-close,
+.demo-modal-arrow {
+  position:absolute;
+  display:grid;
+  place-items:center;
+  color:white;
+  border:1px solid #ffffff30;
+  background:#ffffff12;
+  cursor:pointer;
+}
+.demo-modal-close {
+  top:22px;
+  right:25px;
+  width:45px;
+  height:45px;
+  border-radius:50%;
+  font-size:30px;
+}
+.demo-modal-arrow {
+  top:45%;
+  width:48px;
+  height:48px;
+  border-radius:50%;
+  font-size:32px;
+}
+.demo-modal-close:hover,
+.demo-modal-arrow:hover { background:#7654d9; }
+.demo-prev { left:18px; }
+.demo-next { right:18px; }
+
+@keyframes demoAppear {
+  from { opacity:0;transform:scale(.97); }
+  to { opacity:1;transform:scale(1); }
+}
+@media(max-width:700px) {
+  .demo-projects .demo-grid {
+    grid-template-columns:1fr;
+    gap:25px;
+  }
+  .demo-projects .demo-heading { display:block; }
+  .demo-projects .demo-heading p { margin-top:15px; }
+  .demo-projects .demo-art { height:240px; }
+  .demo-modal { padding:65px 15px 25px; }
+  .demo-modal-arrow {
+    top:auto;
+    bottom:20px;
+    width:42px;
+    height:42px;
+  }
+  .demo-prev { left:20px; }
+  .demo-next { right:20px; }
+  .demo-modal-content { max-height:75vh; }
+  .demo-modal-visual .demo-art {
+    min-height:270px;
+    height:38vh;
+  }
+  .demo-modal-info { padding-bottom:55px; }
+}
+</style>
+
+<div class="container">
+  <div class="section-label mono">03 / Мои проекты</div>
+
+  <div class="demo-heading">
+    <h2 class="section-title">Идеи в действии.</h2>
+    <p class="mono">4 ДЕМОНСТРАЦИОННЫХ ПРОЕКТА</p>
+  </div>
+
+  <div class="demo-grid">
+
+    <article class="demo-card">
+      <button class="demo-open" data-project="0" type="button">
+        <div class="demo-art art-nova">
+          <div class="nova-nav">NOVA <span>МЕНЮ　О НАС　КОНТАКТЫ</span></div>
+          <div class="nova-content">
+            <span>КОФЕ. АТМОСФЕРА. ТВОЙ МОМЕНТ.</span>
+            <strong>Больше,<br>чем просто<br>кофе.</strong>
+            <i>Открой свой вкус</i>
+          </div>
+          <div class="art-tag">NOVA / 001</div>
+        </div>
+      </button>
+      <div class="demo-card-info">
+        <div>
+          <span class="demo-type mono">САЙТ КОФЕЙНИ</span>
+          <h3>NOVA — Кофейня</h3>
+          <p>Стильный сайт кофейни с меню и атмосферным оформлением.</p>
+        </div>
+        <span class="demo-arrow">↗</span>
+      </div>
+    </article>
+
+    <article class="demo-card">
+      <button class="demo-open" data-project="1" type="button">
+        <div class="demo-art art-velora">
+          <div class="velora-nav">VELORA <span>КАТАЛОГ　КОЛЛЕКЦИЯ　♡</span></div>
+          <div class="velora-content">
+            <span>НОВАЯ КОЛЛЕКЦИЯ</span>
+            <strong>Твой стиль.<br>Твои правила.</strong>
+            <i>ОТКРЫТЬ КАТАЛОГ →</i>
+          </div>
+          <div class="velora-shape"></div>
+          <div class="art-tag">VELORA / 002</div>
+        </div>
+      </button>
+      <div class="demo-card-info">
+        <div>
+          <span class="demo-type mono">ИНТЕРНЕТ-МАГАЗИН</span>
+          <h3>VELORA — Магазин</h3>
+          <p>Концепция интернет-магазина с каталогом и карточками товаров.</p>
+        </div>
+        <span class="demo-arrow">↗</span>
+      </div>
+    </article>
+
+    <article class="demo-card">
+      <button class="demo-open" data-project="2" type="button">
+        <div class="demo-art art-orbit">
+          <div class="orbit-nav">ORBIT <span>ПАНЕЛЬ УПРАВЛЕНИЯ</span></div>
+          <div class="orbit-content">
+            <span>ОБЩАЯ СТАТИСТИКА</span>
+            <strong>84,6%</strong>
+            <small>Эффективность системы</small>
+            <div class="orbit-chart">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+          <div class="art-tag">ORBIT / 003</div>
+        </div>
+      </button>
+      <div class="demo-card-info">
+        <div>
+          <span class="demo-type mono">ВЕБ-ПРИЛОЖЕНИЕ</span>
+          <h3>ORBIT — Аналитика</h3>
+          <p>Панель управления с графиками, статистикой и показателями.</p>
+        </div>
+        <span class="demo-arrow">↗</span>
+      </div>
+    </article>
+
+    <article class="demo-card">
+      <button class="demo-open" data-project="3" type="button">
+        <div class="demo-art art-task">
+          <div class="task-nav">TASKFLOW <span>МОИ ЗАДАЧИ</span></div>
+          <div class="task-content">
+            <span>ТВОЙ РАБОЧИЙ ПРОЦЕСС</span>
+            <strong>Всё под<br>контролем.</strong>
+            <div class="task-list">
+              <i>✓　Дизайн проекта</i>
+              <i>✓　Планирование</i>
+              <i>○　Новый запуск</i>
+            </div>
+          </div>
+          <div class="art-tag">TASKFLOW / 004</div>
+        </div>
+      </button>
+      <div class="demo-card-info">
+        <div>
+          <span class="demo-type mono">ВЕБ-ПРИЛОЖЕНИЕ</span>
+          <h3>TASKFLOW — Задачи</h3>
+          <p>Сервис для планирования дел и управления задачами.</p>
+        </div>
+        <span class="demo-arrow">↗</span>
+      </div>
+    </article>
+
+  </div>
+</div>
+</section>
+
+<!-- ОКНО ПРОСМОТРА -->
+
+<div class="demo-modal" id="demoModal"
+  role="dialog" aria-modal="true"
+  aria-label="Просмотр проекта" aria-hidden="true">
+
+  <button class="demo-modal-close" type="button"
+    aria-label="Закрыть">×</button>
+
+  <button class="demo-modal-arrow demo-prev" type="button"
+    aria-label="Предыдущий проект">‹</button>
+
+  <div class="demo-modal-content">
+    <div class="demo-modal-visual" id="demoModalVisual"></div>
+    <div class="demo-modal-info">
+      <span class="demo-type mono" id="demoModalType"></span>
+      <h2 id="demoModalTitle"></h2>
+      <p id="demoModalDescription"></p>
+      <span class="demo-modal-count" id="demoModalCount"></span>
+    </div>
+  </div>
+
+  <button class="demo-modal-arrow demo-next" type="button"
+    aria-label="Следующий проект">›</button>
+</div>
+
+<script>
+(() => {
+  const modal = document.getElementById("demoModal");
+  if (!modal) return;
+
+  const cards = [...document.querySelectorAll(
+    "#projects .demo-card"
+  )];
+
+  const visual = document.getElementById("demoModalVisual");
+  const title = document.getElementById("demoModalTitle");
+  const type = document.getElementById("demoModalType");
+  const description = document.getElementById("demoModalDescription");
+  const count = document.getElementById("demoModalCount");
+
+  const projects = cards.map(card => ({
+    visual: card.querySelector(".demo-art"),
+    title: card.querySelector("h3").textContent,
+    type: card.querySelector(".demo-type").textContent,
+    description: card.querySelector("p").textContent
+  }));
+
+  let current = 0;
+  let previousOverflow = "";
+
+  function showProject(index) {
+    current = (index + projects.length) % projects.length;
+    const project = projects[current];
+
+    visual.replaceChildren(project.visual.cloneNode(true));
+    title.textContent = project.title;
+    type.textContent = project.type;
+    description.textContent = project.description;
+    count.textContent =
+      String(current + 1).padStart(2, "0") +
+      " / " + String(projects.length).padStart(2, "0");
+  }
+
+  function openModal(index) {
+    previousOverflow = document.body.style.overflow;
+    showProject(index);
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    modal.querySelector(".demo-modal-close").focus();
+  }
+
+  function closeModal() {
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = previousOverflow;
+  }
+
+  cards.forEach((card, index) => {
+    card.querySelector(".demo-open").addEventListener(
+      "click", () => openModal(index)
+    );
+  });
+
+  modal.querySelector(".demo-modal-close").addEventListener(
+    "click", closeModal
+  );
+
+  modal.querySelector(".demo-prev").addEventListener(
+    "click", () => showProject(current - 1)
+  );
+
+  modal.querySelector(".demo-next").addEventListener(
+    "click", () => showProject(current + 1)
+  );
+
+  modal.addEventListener("click", event => {
+    if (event.target === modal) closeModal();
+  });
+
+  document.addEventListener("keydown", event => {
+    if (!modal.classList.contains("is-open")) return;
+
+    if (event.key === "Escape") closeModal();
+    if (event.key === "ArrowRight") showProject(current + 1);
+    if (event.key === "ArrowLeft") showProject(current - 1);
+  });
+})();
+</script>
+
+<!-- ===== КОНЕЦ МОИХ ПРОЕКТОВ ===== -->
+
 </body>
 </html>
 
