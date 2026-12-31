@@ -1529,97 +1529,720 @@ button {
   const modal = document.getElementById("demoModal");
   if (!modal) return;
 
-  const cards = [...document.querySelectorAll(
-    "#projects .demo-card"
-  )];
 
-  const visual = document.getElementById("demoModalVisual");
-  const title = document.getElementById("demoModalTitle");
-  const type = document.getElementById("demoModalType");
-  const description = document.getElementById("demoModalDescription");
-  const count = document.getElementById("demoModalCount");
+<style>
+/* REPIDX PROJECT SHOWCASE */
+.my-projects {
+  max-width: 1150px;
+  margin: auto;
+  padding: 85px 20px;
+  color: white;
+}
 
-  const projects = cards.map(card => ({
-    visual: card.querySelector(".demo-art"),
-    title: card.querySelector("h3").textContent,
-    type: card.querySelector(".demo-type").textContent,
-    description: card.querySelector("p").textContent
-  }));
+.my-projects-header {
+  text-align: center;
+  margin-bottom: 45px;
+}
 
-  let current = 0;
-  let previousOverflow = "";
+.my-projects-header h2 {
+  font-size: 42px;
+  margin-bottom: 12px;
+}
 
-  function showProject(index) {
-    current = (index + projects.length) % projects.length;
-    const project = projects[current];
+.my-projects-header p {
+  color: #999;
+}
 
-    visual.replaceChildren(project.visual.cloneNode(true));
-    title.textContent = project.title;
-    type.textContent = project.type;
-    description.textContent = project.description;
-    count.textContent =
-      String(current + 1).padStart(2, "0") +
-      " / " + String(projects.length).padStart(2, "0");
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 25px;
+}
+
+.project-card {
+  overflow: hidden;
+  border-radius: 18px;
+  background: #15141d;
+  border: 1px solid rgba(255,255,255,.1);
+}
+
+.project-preview {
+  height: 245px;
+  overflow: hidden;
+  position: relative;
+  padding: 12px;
+  background: #20202b;
+}
+
+.browser {
+  height: 100%;
+  overflow: hidden;
+  border-radius: 9px;
+  background: white;
+  color: #171717;
+  font-family: Arial, sans-serif;
+  position: relative;
+}
+
+.browser-bar {
+  height: 22px;
+  background: #e9e9ee;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-left: 9px;
+}
+
+.browser-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #aaa;
+}
+
+.preview-content {
+  padding: 15px 19px;
+  height: calc(100% - 22px);
+  overflow: hidden;
+}
+
+.preview-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 9px;
+  font-weight: bold;
+  margin-bottom: 23px;
+}
+
+.preview-nav small {
+  font-size: 7px;
+  font-weight: normal;
+}
+
+.preview-heading {
+  font-size: 23px;
+  line-height: 1.05;
+  font-weight: 800;
+  margin-bottom: 9px;
+}
+
+.preview-description {
+  font-size: 8px;
+  line-height: 1.5;
+  color: #777;
+  max-width: 210px;
+}
+
+.preview-button {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 8px 13px;
+  border-radius: 4px;
+  font-size: 8px;
+  font-weight: bold;
+}
+
+/* NOVA */
+.nova .browser {
+  background: #f5eee4;
+  color: #38281d;
+}
+
+.nova .preview-content {
+  background:
+    linear-gradient(90deg, rgba(245,238,228,.97), rgba(245,238,228,.68)),
+    url("https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=900") center/cover;
+}
+
+.nova .preview-nav {
+  color: #493426;
+}
+
+.nova .preview-heading {
+  font-family: Georgia, serif;
+  font-size: 27px;
+}
+
+.nova .preview-button {
+  background: #68452e;
+  color: white;
+}
+
+/* VELORA */
+.velora .browser {
+  background: #f7f6f2;
+  color: #222;
+}
+
+.velora .preview-content {
+  background:
+    linear-gradient(90deg, rgba(247,246,242,.96), rgba(247,246,242,.45)),
+    url("https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=900") center/cover;
+}
+
+.velora .preview-heading {
+  font-family: Georgia, serif;
+  font-weight: 500;
+  font-size: 27px;
+}
+
+.velora .preview-button {
+  background: #252525;
+  color: white;
+}
+
+/* ORBIT */
+.orbit .browser {
+  background: #101629;
+  color: white;
+}
+
+.orbit .preview-content {
+  background:
+    radial-gradient(circle at 85% 70%, #273d76 0, transparent 35%),
+    #101629;
+}
+
+.orbit .preview-nav {
+  color: #a9b9e8;
+}
+
+.orbit .preview-heading {
+  color: white;
+  font-size: 25px;
+}
+
+.orbit .preview-description {
+  color: #9eaccb;
+}
+
+.orbit .preview-button {
+  background: #6656ed;
+  color: white;
+}
+
+.orbit-stats {
+  display: flex;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.orbit-stat {
+  flex: 1;
+  background: #202d49;
+  padding: 8px;
+  border-radius: 5px;
+  font-size: 8px;
+  color: #9eaccb;
+}
+
+.orbit-stat strong {
+  display: block;
+  color: white;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+/* TASKFLOW */
+.taskflow .browser {
+  background: #f5f6fa;
+  color: #24283a;
+}
+
+.taskflow .preview-content {
+  background: #f5f6fa;
+}
+
+.taskflow .preview-heading {
+  font-size: 23px;
+}
+
+.taskflow .preview-button {
+  background: #6656ed;
+  color: white;
+}
+
+.task-columns {
+  display: flex;
+  gap: 7px;
+  margin-top: 13px;
+}
+
+.task-column {
+  flex: 1;
+  background: white;
+  border-radius: 5px;
+  padding: 7px;
+  font-size: 7px;
+  color: #555;
+  border: 1px solid #e6e7ed;
+}
+
+.task-line {
+  height: 18px;
+  border-radius: 3px;
+  background: #e9eafa;
+  margin-top: 7px;
+}
+
+.project-info {
+  padding: 22px;
+}
+
+.project-info span {
+  color: #a88aff;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+.project-info h3 {
+  font-size: 24px;
+  margin: 10px 0;
+}
+
+.project-info p {
+  color: #aaa;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+@media(max-width: 650px) {
+  .projects-grid {
+    grid-template-columns: 1fr;
   }
 
-  function openModal(index) {
-    previousOverflow = document.body.style.overflow;
-    showProject(index);
-    modal.classList.add("is-open");
-    modal.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-    modal.querySelector(".demo-modal-close").focus();
+  .project-preview {
+    height: 230px;
   }
 
-  function closeModal() {
-    modal.classList.remove("is-open");
-    modal.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = previousOverflow;
+  .my-projects-header h2 {
+    font-size: 34px;
   }
+}
+</style>
+
+<section class="my-projects" id="projects">
+
+  <div class="my-projects-header">
+    <h2>Мои проекты</h2>
+    <p>Концепции цифровых продуктов от RepidX.</p>
+  </div>
+
+  <div class="projects-grid">
+
+    <!-- NOVA -->
+    <div class="project-card nova">
+      <div class="project-preview">
+        <div class="browser">
+          <div class="browser-bar">
+            <i class="browser-dot"></i>
+            <i class="browser-dot"></i>
+            <i class="browser-dot"></i>
+          </div>
+          <div class="preview-content">
+            <div class="preview-nav">
+              NOVA COFFEE
+              <small>MENU　 ABOUT　 CONTACT</small>
+            </div>
+            <div class="preview-heading">
+              Coffee.<br>
+              Moments.<br>
+              Memories.
+            </div>
+            <div class="preview-description">
+              Your favorite coffee, made with love.
+              Discover a new coffee experience.
+            </div>
+            <div class="preview-button">EXPLORE MENU</div>
+          </div>
+        </div>
+      </div>
+      <div class="project-info">
+        <span>PROJECT 01 · WEBSITE</span>
+        <h3>NOVA</h3>
+        <p>Главная страница современной кофейни с атмосферным оформлением и презентацией меню.</p>
+      </div>
+    </div>
+
+    <!-- VELORA -->
+    <div class="project-card velora">
+      <div class="project-preview">
+        <div class="browser">
+          <div class="browser-bar">
+            <i class="browser-dot"></i>
+            <i class="browser-dot"></i>
+            <i class="browser-dot"></i>
+          </div>
+          <div class="preview-content">
+            <div class="preview-nav">
+              VELORA
+              <small>SHOP　 COLLECTION　 BAG</small>
+            </div>
+            <div class="preview-heading">
+              Designed<br>
+              for your<br>
+              everyday.
+            </div>
+            <div class="preview-description">
+              Discover timeless pieces and
+              modern essentials.
+            </div>
+            <div class="preview-button">DISCOVER COLLECTION</div>
+          </div>
+        </div>
+      </div>
+      <div class="project-info">
+        <span>PROJECT 02 · E-COMMERCE</span>
+        <h3>VELORA</h3>
+        <p>Концепция интернет-магазина с премиальным стилем, коллекциями и каталогом товаров.</p>
+      </div>
+    </div>
+
+    <!-- ORBIT -->
+    <div class="project-card orbit">
+      <div class="project-preview">
+        <div class="browser">
+          <div class="browser-bar">
+            <i class="browser-dot"></i>
+            <i class="browser-dot"></i>
+            <i class="browser-dot"></i>
+          </div>
+          <div class="preview-content">
+            <div class="preview-nav">
+              ORBIT ANALYTICS
+              <small>DASHBOARD　 REPORTS</small>
+            </div>
+            <div class="preview-heading">
+              Your data.<br>
+              Your vision.
+            </div>
+            <div class="preview-description">
+              Everything you need to understand
+              your business performance.
+            </div>
+            <div class="orbit-stats">
+              <div class="orbit-stat">
+                VISITORS
+                <strong>24.8K</strong>
+              </div>
+              <div class="orbit-stat">
+                REVENUE
+                <strong>$12.4K</strong>
+              </div>
+              <div class="orbit-stat">
+                GROWTH
+                <strong>18.6%</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="project-info">
+        <span>PROJECT 03 · DASHBOARD</span>
+        <h3>ORBIT</h3>
+        <p>Дизайн аналитической панели с показателями, статистикой и визуализацией данных.</p>
+      </div>
+    </div>
+
+    <!-- TASKFLOW -->
+    <div class="project-card taskflow">
+      <div class="project-preview">
+        <div class="browser">
+          <div class="browser-bar">
+            <i class="browser-dot"></i>
+            <i class="browser-dot"></i>
+            <i class="browser-dot"></i>
+          </div>
+          <div class="preview-content">
+            <div class="preview-nav">
+              TASKFLOW
+              <small>WORKSPACE　 PROJECTS</small>
+            </div>
+            <div class="preview-heading">
+              Make work<br>
+              flow better.
+            </div>
+            <div class="preview-description">
+              Organize your work. Focus on
+              what matters.
+            </div>
+            <div class="task-columns">
+              <div class="task-column">
+                TO DO
+                <div class="task-line"></div>
+                <div class="task-line"></div>
+              </div>
+              <div class="task-column">
+                IN PROGRESS
+                <div class="task-line"></div>
+                <div class="task-line"></div>
+              </div>
+              <div class="task-column">
+                DONE
+                <div class="task-line"></div>
+                <div class="task-line"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="project-info">
+        <span>PROJECT 04 · WEB APP</span>
+        <h3>TASKFLOW</h3>
+        <p>Концепция приложения для управления задачами, проектами и рабочими процессами.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
 
 
 <!-- ===== КОНЕЦ МОИХ ПРОЕКТОВ ===== -->
 
-    <!-- Контакты -->
-    <section class="section contact" id="contact">
-      <div class="container">
-        <div class="section-label mono">
-          05 <span>/ Контакты</span>
-        </div>
 
-        <div class="contact-content">
-          <h2 class="section-title">
-            Есть идея?<br>
-            <span>Давайте создадим.</span>
-          </h2>
 
-          <p>
-            Расскажите о своей задумке — обсудим,
-            как превратить её в цифровой продукт.
-          </p>
+<style>
+/* REPIDX CONTACT SECTION */
+#contact {
+  position: relative;
+  overflow: hidden;
+  padding: 110px 22px;
+  margin: 70px auto 35px;
+  max-width: 1150px;
+  border-radius: 28px;
+  background: #100d1c;
+  border: 1px solid rgba(160,120,255,.2);
+  isolation: isolate;
+}
 
-          <a href="mailto:alexstyts1234@gmail.com" class="btn btn-primary">
-            Написать нам ↗
-          </a>
-        </div>
+#contact .contact-glow {
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: .35;
+  z-index: -1;
+  pointer-events: none;
+  animation: contactGlow 8s ease-in-out infinite alternate;
+}
 
-        <div class="contact-email mono">
-          EMAIL / alexstyts1234@gmail.com
-        </div>
-      </div>
-    </section>
-  </main>
+#contact .glow-one {
+  background: #713cff;
+  top: -180px;
+  left: -100px;
+}
 
-  <!-- Подвал -->
-  <footer class="footer">
-    <div class="container footer-inner">
-      <a href="#home" class="logo">Repid<span>X</span><sup>®</sup></a>
+#contact .glow-two {
+  background: #bb42ff;
+  bottom: -220px;
+  right: -100px;
+  animation-delay: 2s;
+}
 
-      <p class="mono muted">СОЗДАЁМ ЦИФРОВОЕ БУДУЩЕЕ.</p>
+#contact .contact-inner {
+  max-width: 760px;
+  margin: auto;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  animation: contactAppear 1s ease both;
+}
 
-      <span class="mono muted">© 2026 REPIDX</span>
+#contact .contact-label {
+  display: inline-block;
+  color: #b69aff;
+  border: 1px solid rgba(182,154,255,.3);
+  background: rgba(130,80,255,.1);
+  padding: 9px 17px;
+  border-radius: 30px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin-bottom: 25px;
+}
+
+#contact h2 {
+  color: white;
+  font-size: clamp(36px, 6vw, 65px);
+  line-height: 1.08;
+  letter-spacing: -2px;
+  margin: 0 0 22px;
+}
+
+#contact h2 span {
+  background: linear-gradient(90deg,#a77aff,#d58aff,#8065ff);
+  background-size: 200% auto;
+  color: transparent;
+  background-clip: text;
+  -webkit-background-clip: text;
+  animation: contactGradient 4s linear infinite;
+}
+
+#contact .contact-description {
+  max-width: 540px;
+  margin: 0 auto;
+  color: #aaa4bd;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+#contact .contact-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 35px;
+}
+
+#contact .contact-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 25px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  transition: .3s ease;
+}
+
+#contact .primary-contact {
+  color: white;
+  background: linear-gradient(110deg,#7545e9,#a45aff);
+  box-shadow: 0 8px 30px rgba(130,75,255,.25);
+}
+
+#contact .primary-contact:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(130,75,255,.45);
+}
+
+#contact .secondary-contact {
+  color: white;
+  border: 1px solid rgba(255,255,255,.17);
+  background: rgba(255,255,255,.04);
+}
+
+#contact .secondary-contact:hover {
+  border-color: #a77aff;
+  background: rgba(150,100,255,.12);
+  transform: translateY(-4px);
+}
+
+#contact .contact-email {
+  display: inline-block;
+  margin-top: 35px;
+  color: #aaa4bd;
+  font-size: 13px;
+  text-decoration: none;
+  transition: color .3s;
+}
+
+#contact .contact-email:hover {
+  color: #c5a9ff;
+}
+
+#contact .contact-line {
+  height: 1px;
+  width: 100%;
+  margin: 45px auto 0;
+  background: linear-gradient(90deg,transparent,rgba(170,130,255,.5),transparent);
+}
+
+@keyframes contactAppear {
+  from {
+    opacity: 0;
+    transform: translateY(35px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes contactGlow {
+  from { transform: translate(0,0) scale(1); }
+  to { transform: translate(40px,30px) scale(1.2); }
+}
+
+@keyframes contactGradient {
+  to { background-position: 200% center; }
+}
+
+@media(max-width:600px) {
+  #contact {
+    padding: 80px 20px;
+    margin: 45px 12px 25px;
+  }
+
+  #contact .contact-actions {
+    flex-direction: column;
+  }
+
+  #contact .contact-button {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  #contact *,
+  #contact *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+
+<section id="contact">
+
+  <div class="contact-glow glow-one"></div>
+  <div class="contact-glow glow-two"></div>
+
+  <div class="contact-inner">
+
+    <div class="contact-label">
+      LET'S BUILD SOMETHING
     </div>
-  </footer>
+
+    <h2>
+      Есть идея?<br>
+      <span>Создадим её вместе.</span>
+    </h2>
+
+    <p class="contact-description">
+      Расскажите о своей задумке. Обсудим идею,
+      найдём подходящее решение и превратим её
+      в современный цифровой продукт.
+    </p>
+
+    <div class="contact-actions">
+
+      <a class="contact-button primary-contact"
+         href="mailto:alexstyts1234@gmail.com">
+        Обсудить проект
+        <span>↗</span>
+      </a>
+
+      <a class="contact-button secondary-contact"
+         href="mailto:alexstyts1234@gmail.com?subject=Вопрос%20к%20RepidX">
+        Написать нам
+      </a>
+
+    </div>
+
+    <a class="contact-email"
+       href="mailto:alexstyts1234@gmail.com">
+      alexstyts1234@gmail.com
+    </a>
+
+    <div class="contact-line"></div>
+
+  </div>
+</section>
   
  </body>
 </html>
